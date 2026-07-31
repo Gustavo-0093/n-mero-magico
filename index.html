@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Oráculo Numérico</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #9d00ff;
+            --secondary: #00f0ff;
+            --bg-color: #0b0c10;
+            --text-color: #c5c6c7;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Orbitron', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            background: radial-gradient(circle at center, #1a0033 0%, #000000 100%);
+        }
+
+        /* Efeito de partículas mágicas no fundo */
+        .magic-dust {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            background-image: 
+                radial-gradient(2px 2px at 20px 30px, var(--secondary), rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 40px 70px, var(--primary), rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 50px 160px, var(--secondary), rgba(0,0,0,0)),
+                radial-gradient(2px 2px at 90px 40px, var(--primary), rgba(0,0,0,0));
+            background-repeat: repeat;
+            background-size: 200px 200px;
+            animation: stars 4s linear infinite;
+            opacity: 0.3;
+        }
+
+        @keyframes stars {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-200px); }
+        }
+
+        .container {
+            position: relative;
+            z-index: 10;
+            width: 90%;
+            max-width: 800px;
+            background: rgba(11, 12, 16, 0.8);
+            border: 2px solid var(--primary);
+            border-radius: 15px;
+            padding: 40px;
+            text-align: center;
+            box-shadow: 0 0 20px var(--primary), inset 0 0 20px var(--primary);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Sistema de Páginas (Transições) */
+        .page {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+            transition: all 0.5s ease-in-out;
+        }
+
+        .page.active {
+            display: block;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        h1, h2 {
+            color: #fff;
+            text-shadow: 0 0 10px var(--primary), 0 0 20px var(--secondary);
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        h1 { font-size: 2.5rem; }
+        h2 { font-size: 1.8rem; }
+        
+        p {
+            font-size: 1.2rem;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+
+        /* Botões Gamer/Mágicos */
+        .btn {
+            background: transparent;
+            color: var(--secondary);
+            border: 2px solid var(--secondary);
+            padding: 15px 40px;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            font-weight: 700;
+            cursor: pointer;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            margin: 10px;
+            box-shadow: 0 0 10px transparent;
+        }
+
+        .btn:hover {
+            background: var(--secondary);
+            color: var(--bg-color);
+            box-shadow: 0 0 20px var(--secondary), 0 0 40px var(--secondary);
+        }
+
+        .btn-primary {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary);
+            box-shadow: 0 0 20px var(--primary), 0 0 40px var(--primary);
+        }
+
+        /* Grid da Tabela de Números */
+        .number-grid {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            gap: 10px;
+            margin-bottom: 30px;
+            background: rgba(0,0,0,0.5);
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid rgba(157, 0, 255, 0.3);
+        }
+
+        .number-cell {
+            background: rgba(0, 240, 255, 0.1);
+            color: #fff;
+            padding: 10px;
+            font-size: 1.2rem;
+            border-radius: 5px;
+            text-shadow: 0 0 5px var(--secondary);
+            border: 1px solid rgba(0, 240, 255, 0.3);
+            transition: all 0.3s;
+        }
+
+        .number-cell:hover {
+            background: var(--secondary);
+            color: #000;
+            transform: scale(1.1);
+        }
+
+        /* Progresso */
+        .progress {
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: var(--primary);
+            letter-spacing: 1px;
+        }
+
+        /* Resultado Final */
+        .result-number {
+            font-size: 6rem;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 20px var(--primary), 0 0 40px var(--secondary), 0 0 60px var(--primary);
+            margin: 30px 0;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); text-shadow: 0 0 40px var(--primary), 0 0 80px var(--secondary); }
+            100% { transform: scale(1); }
+        }
+
+        @media (max-width: 600px) {
+            .number-grid { grid-template-columns: repeat(4, 1fr); }
+            h1 { font-size: 1.8rem; }
+            .btn { padding: 10px 20px; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="magic-dust"></div>
+
+    <div class="container">
+        <!-- PÁGINA 1: INÍCIO -->
+        <div id="page-start" class="page active">
+            <h1>O Oráculo Numérico</h1>
+            <p>Conecte sua mente à rede mágica.<br>Pense em um número entre <strong>1 e 63</strong>.</p>
+            <p>Guarde-o em sua mente e eu lerei seus pensamentos através de 6 tabelas.</p>
+            <button class="btn btn-primary" onclick="startGame()">Iniciar Leitura</button>
+        </div>
+
+        <!-- PÁGINA 2: O JOGO (TABELAS) -->
+        <div id="page-game" class="page">
+            <div class="progress" id="progress-text">Analisando padrão 1 de 6...</div>
+            <h2>O seu número está nesta tabela?</h2>
+            
+            <div class="number-grid" id="number-grid">
+                <!-- Os números serão gerados pelo JavaScript aqui -->
+            </div>
+
+            <div class="actions">
+                <button class="btn" onclick="answer(true)">SIM</button>
+                <button class="btn btn-primary" onclick="answer(false)">NÃO</button>
+            </div>
+        </div>
+
+        <!-- PÁGINA 3: RESULTADO -->
+        <div id="page-result" class="page">
+            <h2>Sua mente foi decodificada!</h2>
+            <p>O número que você pensou é:</p>
+            <div class="result-number" id="final-number">0</div>
+            <button class="btn btn-primary" onclick="resetGame()">Jogar Novamente</button>
+        </div>
+    </div>
+
+    <script>
+        // Lógica de Geração das Tabelas Binárias
+        const tables = [[], [], [], [], [], []];
+        
+        // Preenche as 6 tabelas com base nos bits dos números de 1 a 63
+        for (let i = 1; i <= 63; i++) {
+            if (i & 1) tables[0].push(i);
+            if (i & 2) tables[1].push(i);
+            if (i & 4) tables[2].push(i);
+            if (i & 8) tables[3].push(i);
+            if (i & 16) tables[4].push(i);
+            if (i & 32) tables[5].push(i);
+        }
+
+        let currentTableIndex = 0;
+        let guessedNumber = 0;
+
+        // Função para transição de páginas
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+                setTimeout(() => page.style.display = 'none', 500); // Aguarda a animação
+            });
+
+            setTimeout(() => {
+                const targetPage = document.getElementById(pageId);
+                targetPage.style.display = 'block';
+                // Pequeno delay para garantir que o display block aplicou antes da opacidade
+                setTimeout(() => targetPage.classList.add('active'), 50);
+            }, 500);
+        }
+
+        // Inicia o Jogo
+        function startGame() {
+            currentTableIndex = 0;
+            guessedNumber = 0;
+            renderTable();
+            showPage('page-game');
+        }
+
+        // Renderiza a tabela atual
+        function renderTable() {
+            const grid = document.getElementById('number-grid');
+            const progress = document.getElementById('progress-text');
+            
+            grid.innerHTML = '';
+            progress.innerText = `Decodificando fragmento ${currentTableIndex + 1} de 6...`;
+
+            // Adiciona os números da tabela atual no grid HTML
+            tables[currentTableIndex].forEach(num => {
+                const div = document.createElement('div');
+                div.className = 'number-cell';
+                div.innerText = num;
+                grid.appendChild(div);
+            });
+        }
+
+        // Processa a resposta do usuário (Sim/Não)
+        function answer(isYes) {
+            if (isYes) {
+                // A mágica: se o número está na tabela, somamos o primeiro número dessa tabela
+                guessedNumber += tables[currentTableIndex][0];
+            }
+
+            currentTableIndex++;
+
+            if (currentTableIndex < 6) {
+                // Transição suave para a próxima tabela escondendo e mostrando o grid
+                const grid = document.getElementById('number-grid');
+                grid.style.opacity = 0;
+                setTimeout(() => {
+                    renderTable();
+                    grid.style.opacity = 1;
+                }, 300);
+            } else {
+                // Acabaram as tabelas, mostra o resultado
+                document.getElementById('final-number').innerText = guessedNumber;
+                showPage('page-result');
+            }
+        }
+
+        // Reinicia o jogo
+        function resetGame() {
+            showPage('page-start');
+        }
+    </script>
+</body>
+</html>
